@@ -1,0 +1,356 @@
+<meta charset="utf-8">
+<title>The Alex Audit — Fabian's Red Card</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#09090b; --card:#131316; --card2:#18181b; --line:#26262b;
+  --ink:#f4f4f5; --muted:#a1a1aa; --faint:#67676f;
+  --win:#34d399; --winDeep:#059669; --loss:#f87171; --lossDeep:#e11d48;
+  --gold:#fbbf24; --redcard:#dc2626;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#fafafa; --card:#ffffff; --card2:#f4f4f5; --line:#e4e4e7;
+    --ink:#18181b; --muted:#52525b; --faint:#8b8b93;
+    --win:#047857; --winDeep:#059669; --loss:#be123c; --lossDeep:#e11d48;
+    --gold:#b45309; --redcard:#dc2626; }
+}
+:root[data-theme="dark"]{
+  --bg:#09090b; --card:#131316; --card2:#18181b; --line:#26262b;
+  --ink:#f4f4f5; --muted:#a1a1aa; --faint:#67676f;
+  --win:#34d399; --winDeep:#059669; --loss:#f87171; --lossDeep:#e11d48;
+  --gold:#fbbf24; --redcard:#dc2626;
+}
+:root[data-theme="light"]{
+  --bg:#fafafa; --card:#ffffff; --card2:#f4f4f5; --line:#e4e4e7;
+  --ink:#18181b; --muted:#52525b; --faint:#8b8b93;
+  --win:#047857; --winDeep:#059669; --loss:#be123c; --lossDeep:#e11d48;
+  --gold:#b45309; --redcard:#dc2626;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-variant-numeric:tabular-nums;}
+.wrap{max-width:660px;margin:0 auto;padding:24px 16px 64px;}
+a{color:var(--win)}
+.eyebrow{display:flex;align-items:center;gap:8px;color:var(--faint);
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;}
+.redcard{width:10px;height:14px;border-radius:2px;background:var(--redcard);
+  display:inline-block;transform:rotate(6deg);}
+h1{font-size:clamp(30px,8vw,42px);line-height:1.05;letter-spacing:-.02em;
+  font-weight:800;margin:10px 0 6px;text-wrap:balance;}
+.dek{color:var(--muted);margin:0 0 26px;font-size:17px;text-wrap:balance;}
+section{margin:34px 0;}
+h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);
+  font-weight:700;margin:0 0 12px;display:flex;align-items:center;gap:8px;}
+h2::after{content:"";flex:1;height:1px;background:var(--line);}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:22px 20px 18px;}
+.hero .big{font-size:clamp(52px,15vw,76px);font-weight:800;letter-spacing:-.03em;
+  color:var(--win);line-height:1;}
+.hero .sub{color:var(--muted);margin-top:8px;font-size:15px;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.chip{font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card2);color:var(--muted);}
+.chip b{color:var(--ink);font-weight:600;}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 12px;}
+.stat .v{font-size:26px;font-weight:800;letter-spacing:-.02em;}
+.stat .l{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.35;}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:16px 14px 10px;position:relative;}
+figcaption{font-size:12.5px;color:var(--faint);margin-top:8px;padding:0 4px 4px;}
+svg text{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;
+  fill:var(--faint);}
+.tip{position:absolute;pointer-events:none;background:var(--card2);border:1px solid var(--line);
+  border-radius:8px;padding:7px 10px;font-size:12.5px;display:none;z-index:5;
+  box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:230px;}
+.tip b{font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14.5px;}
+th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  text-align:left;font-weight:600;padding:8px 8px;border-bottom:1px solid var(--line);}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;}
+tr:last-child td{border-bottom:none}
+.num{text-align:right;white-space:nowrap;}
+.pos{color:var(--win);font-weight:700}
+.neg{color:var(--loss);font-weight:700}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:4px 10px;overflow-x:auto;}
+.note{font-size:13.5px;color:var(--muted);}
+.slips{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;}
+.slip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;}
+.slip .m{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;}
+.slip .d{color:var(--faint);font-size:12px;margin-top:2px;}
+.slip .row{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;
+  padding-top:8px;border-top:1px dashed var(--line);}
+.slip .pk{font-size:13px;color:var(--muted);}
+.slip .pay{font-weight:800;color:var(--win);}
+.bolt{color:var(--gold);font-size:12px;font-weight:700;}
+.callout{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);
+  border-radius:10px;padding:14px 16px;font-size:14.5px;color:var(--muted);}
+.callout b{color:var(--ink)}
+.fine{font-size:12.5px;color:var(--faint);line-height:1.6;}
+.fine li{margin-bottom:6px}
+.split{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+@media (max-width:480px){ .split{grid-template-columns:1fr} .statrow{grid-template-columns:repeat(3,1fr)} }
+.splitcard{border-radius:12px;padding:14px;border:1px solid var(--line);background:var(--card);}
+.splitcard .t{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:700;}
+.splitcard .p{font-size:24px;font-weight:800;margin-top:4px;}
+.splitcard .s{font-size:12px;color:var(--muted);margin-top:2px;}
+footer{margin-top:48px;color:var(--faint);font-size:12px;border-top:1px solid var(--line);padding-top:14px;}
+@media (prefers-reduced-motion:no-preference){
+  .slip,.stat{transition:border-color .15s ease}
+  .slip:hover,.stat:hover{border-color:var(--faint)}
+}
+</style>
+
+<div class="wrap">
+<div class="eyebrow"><span class="redcard"></span> Fabian's Red Card · World Cup 2026 · special report</div>
+<h1>What if Alex had put real money on this?</h1>
+<p class="dek">The group asked. We pulled his actual picks, matched every one against the real
+DraftKings lines for all 84 finished matches, and settled the bets by sportsbook rules.</p>
+
+<section>
+<div class="hero">
+  <div class="eyebrow" style="margin-bottom:6px">Betting $10 on his exact-score pick, every match</div>
+  <div class="big mono" id="heroNum"></div>
+  <div class="sub">Profit on <span class="mono">$840</span> staked across 84 bets —
+    a <b class="mono" id="heroRoi"></b> return. The same picks at <span class="mono">$100</span> a game:
+    <b class="mono pos" id="hero100"></b> profit.</div>
+  <div class="chips" id="heroChips"></div>
+</div>
+</section>
+
+<section>
+<h2>The run he's on</h2>
+<div class="statrow">
+  <div class="stat"><div class="v mono">16<span style="color:var(--faint);font-size:16px">/84</span></div>
+    <div class="l">exact scores called — a 19% hit rate. The market priced his picks to land ~11% of the time.</div></div>
+  <div class="stat"><div class="v mono">13</div>
+    <div class="l">first goalscorers called, incl. tonight's Messi (29') — boosted, naturally.</div></div>
+  <div class="stat"><div class="v mono">19</div>
+    <div class="l">straight losing score bets at his coldest — he kept "betting." Then hit again.</div></div>
+</div>
+</section>
+
+<section>
+<h2>The bankroll, bet by bet</h2>
+<figure id="curveFig">
+  <div id="curveHost"></div>
+  <div class="tip" id="curveTip"></div>
+  <figcaption>Cumulative profit, flat $10 on his exact-score pick, all 84 finished matches in
+  kickoff order (June 11 – July 3). Dots mark the 16 winners.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>Pick your staking style</h2>
+<div class="tbl"><table>
+<thead><tr><th>Scenario</th><th class="num">Staked</th><th class="num">Profit</th><th class="num">ROI</th></tr></thead>
+<tbody id="scenarioRows"></tbody>
+</table></div>
+<p class="note" style="margin-top:10px" id="rideNote"></p>
+</section>
+
+<section>
+<h2>Where the money actually comes from</h2>
+<div class="split" id="splitCards"></div>
+<p class="note" style="margin-top:10px">The pool rewards scorer calls generously (8 pts), but a sportsbook
+prices Mbappé-scores-first tightly. Alex's real edge — the thing that would have paid — is
+<b>scorelines</b>. First-team-to-score money basically churns back and forth at book margin.</p>
+</section>
+
+<section>
+<h2>The sixteen slips</h2>
+<div class="slips" id="slipGrid"></div>
+</section>
+
+<section>
+<h2>Day by day</h2>
+<figure id="barFig">
+  <div id="barHost"></div>
+  <div class="tip" id="barTip"></div>
+  <figcaption>Net profit per matchday, flat $10 exact-score bets. Best day: June 30 (+$150).</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>Reality check</h2>
+<div class="callout">
+  By the market's own math, these were <b>not</b> good bets: the closing lines gave his picks an
+  expected return of <b class="mono">−21%</b> — not one of his 84 score bets was positive-EV at the
+  price. He's beaten that expectation by <b class="mono">55 points of ROI</b>. That's not a system;
+  that's the <b>heater of a lifetime</b>. If he keeps betting long enough, the book wins it back —
+  but nobody in this chat wants to hear that today.
+</div>
+<p class="note" style="margin-top:12px">One for the road: on June 19 he called <b>three exact scores in one
+day</b> (USA 2-0, Scotland 0-1, Brazil 3-0). A $10 parlay on those three legs paid <b class="mono">234-to-1</b>
+— $2,340. He did not, technically, do that. He just went to bed leading the pool.</p>
+</section>
+
+<section>
+<h2>Fine print</h2>
+<ul class="fine">
+<li><b>Picks & results</b> come from the league site itself (every pick locks at kickoff and is
+public to members afterward — same data everyone can see on the Table page).</li>
+<li><b>Odds are real DraftKings closing prices</b> recovered from ESPN's archived prop feed for
+each match: full correct-score boards, first-goalscorer and first-team-to-score markets. Decoding
+was cross-validated against published pre-match boards (e.g. Portugal–Croatia 2-1 at +650) and the
+league app's own captured moneylines.</li>
+<li><b>Sportsbook settlement rules</b>: score and scorer markets settle on 90 minutes. Knockout
+games that went to extra time were re-settled on the 90' score (Belgium–Senegal counts as 2-2, not
+3-2; Australia–Egypt's 1-1 stood — his pick cashed before the shootout drama).</li>
+<li><b>Scorer prices</b>: 5 winners priced directly from the DraftKings feed; 7 from published
+pre-match boards (DK Network, FanDuel Research, BetOnline — a known feed gap hides some star
+players); Messi's price tonight estimated conservatively at +300 (the priced favorite sat at +380).</li>
+<li>Alex missed picks on 3 early matches (no bet placed). Cutoff: <b>through Argentina–Cabo Verde,
+July 3</b>. Booster ⚡ marks are pool boosts, not bet sizing — except in the "conviction" scenario,
+which stakes $25 on his boosted matches.</li>
+<li>Past performance is very much not investment advice. The house always w— anyway. Congrats, Alex.</li>
+</ul>
+</section>
+
+<footer>
+Fabian's Red Card × Claude · compiled 2026-07-03 · 84 matches, 250 simulated bets, prices verified
+against 12 independent published sources · Alex also leads the actual pool (680.6 pts, +99 on 2nd).
+</footer>
+</div>
+
+<script id="data" type="application/json">{"curve":[{"d":"06-12","v":-10,"w":false,"m":3},{"d":"06-13","v":-20,"w":false,"m":4},{"d":"06-13","v":-30,"w":false,"m":8},{"d":"06-13","v":-40,"w":false,"m":7},{"d":"06-14","v":-50,"w":false,"m":5},{"d":"06-14","v":-60,"w":false,"m":6},{"d":"06-14","v":-70,"w":false,"m":10},{"d":"06-14","v":-80,"w":false,"m":11},{"d":"06-14","v":-90,"w":false,"m":9},{"d":"06-15","v":-100,"w":false,"m":12},{"d":"06-15","v":-110,"w":false,"m":16},{"d":"06-15","v":-120,"w":false,"m":13},{"d":"06-16","v":-130,"w":false,"m":15},{"d":"06-16","v":-140,"w":false,"m":17},{"d":"06-16","v":-150,"w":false,"m":18},{"d":"06-17","v":-160,"w":false,"m":19},{"d":"06-17","v":-170,"w":false,"m":20},{"d":"06-17","v":-180,"w":false,"m":23},{"d":"06-17","v":-190,"w":false,"m":22},{"d":"06-17","v":-135.0,"w":true,"m":21},{"d":"06-18","v":-145.0,"w":false,"m":24},{"d":"06-18","v":-155.0,"w":false,"m":25},{"d":"06-18","v":-165.0,"w":false,"m":26},{"d":"06-18","v":-175.0,"w":false,"m":27},{"d":"06-19","v":-185.0,"w":false,"m":28},{"d":"06-19","v":-130.0,"w":true,"m":32},{"d":"06-19","v":-80.0,"w":true,"m":30},{"d":"06-20","v":-30.0,"w":true,"m":29},{"d":"06-20","v":-40.0,"w":false,"m":31},{"d":"06-20","v":-50.0,"w":false,"m":35},{"d":"06-20","v":-60.0,"w":false,"m":33},{"d":"06-21","v":-70.0,"w":false,"m":34},{"d":"06-21","v":-80.0,"w":false,"m":36},{"d":"06-21","v":-90.0,"w":false,"m":38},{"d":"06-21","v":-100.0,"w":false,"m":39},{"d":"06-21","v":-110.0,"w":false,"m":37},{"d":"06-22","v":-120.0,"w":false,"m":40},{"d":"06-22","v":-65.0,"w":true,"m":43},{"d":"06-22","v":-15.0,"w":true,"m":42},{"d":"06-23","v":-25.0,"w":false,"m":41},{"d":"06-23","v":-35.0,"w":false,"m":44},{"d":"06-23","v":-45.0,"w":false,"m":47},{"d":"06-23","v":-55.0,"w":false,"m":45},{"d":"06-23","v":-65.0,"w":false,"m":46},{"d":"06-24","v":-75.0,"w":false,"m":48},{"d":"06-24","v":10.0,"w":true,"m":51},{"d":"06-24","v":0.0,"w":false,"m":52},{"d":"06-24","v":-10.0,"w":false,"m":49},{"d":"06-24","v":-20.0,"w":false,"m":50},{"d":"06-25","v":-30.0,"w":false,"m":53},{"d":"06-25","v":-40.0,"w":false,"m":54},{"d":"06-25","v":15.0,"w":true,"m":55},{"d":"06-25","v":5.0,"w":false,"m":56},{"d":"06-25","v":-5.0,"w":false,"m":57},{"d":"06-25","v":-15.0,"w":false,"m":58},{"d":"06-26","v":-25.0,"w":false,"m":59},{"d":"06-26","v":-35.0,"w":false,"m":60},{"d":"06-26","v":-45.0,"w":false,"m":61},{"d":"06-26","v":-55.0,"w":false,"m":62},{"d":"06-27","v":-65.0,"w":false,"m":65},{"d":"06-27","v":-75.0,"w":false,"m":66},{"d":"06-27","v":-85.0,"w":false,"m":63},{"d":"06-27","v":-95.0,"w":false,"m":64},{"d":"06-27","v":-105.0,"w":false,"m":67},{"d":"06-27","v":-35.0,"w":true,"m":68},{"d":"06-27","v":-45.0,"w":false,"m":71},{"d":"06-27","v":-55.0,"w":false,"m":72},{"d":"06-28","v":-65.0,"w":false,"m":69},{"d":"06-28","v":-75.0,"w":false,"m":70},{"d":"06-28","v":-25.0,"w":true,"m":73},{"d":"06-29","v":45.0,"w":true,"m":76},{"d":"06-29","v":35.0,"w":false,"m":74},{"d":"06-30","v":25.0,"w":false,"m":75},{"d":"06-30","v":100.0,"w":true,"m":78},{"d":"06-30","v":185.0,"w":true,"m":77},{"d":"07-01","v":175.0,"w":false,"m":79},{"d":"07-01","v":165.0,"w":false,"m":80},{"d":"07-01","v":155.0,"w":false,"m":82},{"d":"07-02","v":210.0,"w":true,"m":81},{"d":"07-02","v":200.0,"w":false,"m":84},{"d":"07-02","v":265.0,"w":true,"m":83},{"d":"07-03","v":255.0,"w":false,"m":85},{"d":"07-03","v":300.0,"w":true,"m":88},{"d":"07-03","v":290.0,"w":false,"m":86}],"daynet":{"2026-06-12":-20.0,"2026-06-13":-30.0,"2026-06-14":-50.0,"2026-06-15":-30.0,"2026-06-16":-30.0,"2026-06-17":15.0,"2026-06-18":-40.0,"2026-06-19":145.0,"2026-06-20":-30.0,"2026-06-21":-50.0,"2026-06-22":85.0,"2026-06-23":-40.0,"2026-06-24":35.0,"2026-06-25":5.0,"2026-06-26":-60.0,"2026-06-27":20.0,"2026-06-28":50.0,"2026-06-29":50.0,"2026-06-30":150.0,"2026-07-01":35.0,"2026-07-02":45.0,"2026-07-03":35.0},"winners":[{"mid":21,"day":"2026-06-17","label":"Ghana vs Panama","result90":"1-0","final":"1-0","pick":"1-0","price":6.5,"stage":"group","boosted":false},{"mid":32,"day":"2026-06-19","label":"United States vs Australia","result90":"2-0","final":"2-0","pick":"2-0","price":6.5,"stage":"group","boosted":false},{"mid":30,"day":"2026-06-19","label":"Scotland vs Morocco","result90":"0-1","final":"0-1","pick":"0-1","price":6.0,"stage":"group","boosted":false},{"mid":29,"day":"2026-06-19","label":"Brazil vs Haiti","result90":"3-0","final":"3-0","pick":"3-0","price":6.0,"stage":"group","boosted":true},{"mid":43,"day":"2026-06-22","label":"Argentina vs Austria","result90":"2-0","final":"2-0","pick":"2-0","price":6.5,"stage":"group","boosted":false},{"mid":42,"day":"2026-06-22","label":"France vs Iraq","result90":"3-0","final":"3-0","pick":"3-0","price":6.0,"stage":"group","boosted":true},{"mid":51,"day":"2026-06-24","label":"Switzerland vs Canada","result90":"2-1","final":"2-1","pick":"2-1","price":9.5,"stage":"group","boosted":false},{"mid":55,"day":"2026-06-25","label":"Cura\u00e7ao vs C\u00f4te d'Ivoire","result90":"0-2","final":"0-2","pick":"0-2","price":6.5,"stage":"group","boosted":true},{"mid":68,"day":"2026-06-27","label":"Croatia vs Ghana","result90":"2-1","final":"2-1","pick":"2-1","price":8.0,"stage":"group","boosted":false},{"mid":73,"day":"2026-06-28","label":"South Africa vs Canada","result90":"0-1","final":"0-1","pick":"0-1","price":6.0,"stage":"r32","boosted":true},{"mid":76,"day":"2026-06-29","label":"Brazil vs Japan","result90":"2-1","final":"2-1","pick":"2-1","price":8.0,"stage":"r32","boosted":false},{"mid":78,"day":"2026-06-30","label":"C\u00f4te d'Ivoire vs Norway","result90":"1-2","final":"1-2","pick":"1-2","price":8.5,"stage":"r32","boosted":false},{"mid":77,"day":"2026-06-30","label":"France vs Sweden","result90":"3-0","final":"3-0","pick":"3-0","price":9.5,"stage":"r32","boosted":true},{"mid":81,"day":"2026-07-01","label":"United States vs Bosnia and Herzegovina","result90":"2-0","final":"2-0","pick":"2-0","price":6.5,"stage":"r32","boosted":false},{"mid":83,"day":"2026-07-02","label":"Portugal vs Croatia","result90":"2-1","final":"2-1","pick":"2-1","price":7.5,"stage":"r32","boosted":false},{"mid":88,"day":"2026-07-03","label":"Australia vs Egypt","result90":"1-1","final":"1-1","pick":"1-1","price":5.5,"stage":"r32","boosted":false}],"fgsWinners":[{"mid":4,"label":"United States vs Paraguay","scorer":"Folarin Balogun","price":6.5},{"mid":8,"label":"Qatar vs Switzerland","scorer":"Breel Embolo","price":3.8},{"mid":17,"label":"France vs Senegal","scorer":"Kylian Mbapp\u00e9","price":4.3},{"mid":18,"label":"Iraq vs Norway","scorer":"Erling Haaland","price":2.75},{"mid":22,"label":"England vs Croatia","scorer":"Harry Kane","price":4.3},{"mid":42,"label":"France vs Iraq","scorer":"Kylian Mbapp\u00e9","price":3.1},{"mid":47,"label":"Portugal vs Uzbekistan","scorer":"Cristiano Ronaldo","price":3.25},{"mid":49,"label":"Scotland vs Brazil","scorer":"Vin\u00edcius J\u00fanior","price":4.5},{"mid":69,"label":"Algeria vs Austria","scorer":"Marko Arnautovic","price":7.0},{"mid":77,"label":"France vs Sweden","scorer":"Kylian Mbapp\u00e9","price":3.3},{"mid":84,"label":"Spain vs Austria","scorer":"Mikel Oyarzabal","price":4.3},{"mid":85,"label":"Switzerland vs Algeria","scorer":"Breel Embolo","price":5.1},{"mid":86,"label":"Argentina vs Cabo Verde","scorer":"Lionel Messi","price":4.0}],"split":{"cs":{"bets":84,"wins":16,"staked":840,"profit":290.0},"fgs":{"bets":84,"wins":13,"staked":840,"profit":-278.0},"fgt":{"bets":82,"wins":56,"staked":820,"profit":-10.0}},"scenarios":{"flat10_cs":{"staked":840.0,"returned":1130.0,"profit":290.0,"roi":34.5},"flat25_cs":{"staked":2100.0,"returned":2825.0,"profit":725.0,"roi":34.5},"flat100_cs":{"staked":8400.0,"returned":11300.0,"profit":2900.0,"roi":34.5},"flat10_full":{"staked":2500.0,"returned":2502.0,"profit":2.0,"roi":0.1},"conviction_10_25":{"staked":1170.0,"returned":1640.0,"profit":470.0,"roi":40.2},"fraction_10pct_of_100":{"startBank":100,"finalBank":145.12,"profit":45.12},"day_ride_10":{"deposits":460.0,"finalPot":114400.0,"profit":113940.0}},"marketEdge":{"bets":84,"meanEV":-20.6,"positiveEVBets":0},"longestDry":19,"june19ParlayX":234.0}</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const fmt$ = v => (v<0?'−$':'+$') + Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:0});
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// hero
+document.getElementById('heroNum').textContent = fmt$(D.scenarios.flat10_cs.profit);
+document.getElementById('heroRoi').textContent = '+' + D.scenarios.flat10_cs.roi + '%';
+document.getElementById('hero100').textContent = fmt$(D.scenarios.flat100_cs.profit);
+document.getElementById('heroChips').innerHTML =
+  '<span class="chip"><b>16</b> winning slips</span>' +
+  '<span class="chip">avg winner <b class="mono">7.1×</b></span>' +
+  '<span class="chip">real DraftKings closing lines</span>' +
+  '<span class="chip">settled on 90-minute rules</span>' +
+  '<span class="chip">exact hit <b>7 matchdays running</b></span>';
+
+// scenario table
+const S = D.scenarios;
+const rows = [
+ ['Steady $10 · exact score', S.flat10_cs.staked, S.flat10_cs.profit, S.flat10_cs.roi+'%'],
+ ['Steady $25 · exact score', S.flat25_cs.staked, S.flat25_cs.profit, S.flat25_cs.roi+'%'],
+ ['High roller $100 · exact score', S.flat100_cs.staked, S.flat100_cs.profit, S.flat100_cs.roi+'%'],
+ ['Conviction: $10, $25 when boosted ⚡', S.conviction_10_25.staked, S.conviction_10_25.profit, S.conviction_10_25.roi+'%'],
+ ['Everything: $10 × score + scorer + first team', S.flat10_full.staked, S.flat10_full.profit, S.flat10_full.roi+'%'],
+ ['10% of bankroll, $100 start', 100, S.fraction_10pct_of_100.profit, '—'],
+ ['Let the day ride 🎢', S.day_ride_10.deposits, S.day_ride_10.profit, '—'],
+];
+document.getElementById('scenarioRows').innerHTML = rows.map(r =>
+ `<tr><td>${r[0]}</td><td class="num mono">$${r[1].toLocaleString()}</td>` +
+ `<td class="num mono ${r[2]>=0?'pos':'neg'}">${fmt$(r[2])}</td><td class="num mono">${r[3]}</td></tr>`).join('');
+document.getElementById('rideNote').innerHTML = "Honest framing for the \ud83c\udfa2: it's a daily parlay pot, not a strategy. Each day's entire payout re-bets across the next day's matches ($10/match seed after a wipe-out \u2014 11 re-buys, $460 total buy-in). Then came the streak: an exact score on seven straight matchdays (Jun 27 \u2013 Jul 3), pot going 80 \u2192 480 \u2192 1,280 \u2192 7,680 \u2192 16,640 \u2192 41,600 \u2192 <b class=\"mono\">114,400</b> \u2014 including June 28, a one-match day, when the whole pot rode a single game (South Africa 0-1). Independently recomputed and confirmed. He was one blank day from $0 the entire time, and $114,400 is simply where the data ends \u2014 one more riding day probably busts it. A variance showcase, not a plan.";
+
+// split cards
+const sp = D.split;
+const names = {cs:'Exact score', fgs:'First scorer', fgt:'First team to score'};
+document.getElementById('splitCards').innerHTML = Object.keys(names).map(k => {
+ const s = sp[k];
+ return `<div class="splitcard"><div class="t">${names[k]}</div>` +
+  `<div class="p mono ${s.profit>=0?'pos':'neg'}">${fmt$(s.profit)}</div>` +
+  `<div class="s mono">${s.wins}/${s.bets} won · $${s.staked} staked</div></div>`;
+}).join('');
+
+// slips
+document.getElementById('slipGrid').innerHTML = D.winners.map(w => {
+ const et = (w.mid===88) ? ' · stood at 90′ (pens after)' : '';
+ return `<div class="slip"><div class="m"><span>${w.label.replace(' vs ',' – ')}</span>` +
+  `<span class="mono" style="color:var(--faint)">${w.result90}</span></div>` +
+  `<div class="d">${w.day}${w.stage==='r32'?' · Round of 32':''}${et}${w.boosted?' · <span class="bolt">⚡ boosted in pool</span>':''}</div>` +
+  `<div class="row"><span class="pk">PICK <b class="mono" style="color:var(--ink)">${w.pick}</b> @ <b class="mono" style="color:var(--ink)">${w.price}×</b></span>` +
+  `<span class="pay mono">$10 → $${(10*w.price).toFixed(0)}</span></div></div>`;
+}).join('');
+
+// ---- charts
+function makeSVG(w,h){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.style.width='100%';s.style.display='block';return s;}
+function el(n,attrs){const e=document.createElementNS('http://www.w3.org/2000/svg',n);
+ for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+
+// equity curve
+(function(){
+ const W=620,H=250,L=44,R=14,T=16,B=28;
+ const data=D.curve, n=data.length;
+ const ymin=Math.min(0,...data.map(d=>d.v))-10, ymax=Math.max(...data.map(d=>d.v))+18;
+ const x=i=>L+(W-L-R)*i/(n-1), y=v=>T+(H-T-B)*(1-(v-ymin)/(ymax-ymin));
+ const svg=makeSVG(W,H);
+ [0,100,200,300].filter(g=>g>=ymin&&g<=ymax).forEach(g=>{
+  svg.appendChild(el('line',{x1:L,x2:W-R,y1:y(g),y2:y(g),stroke:css('--line'),'stroke-width':g===0?1.4:1,'stroke-dasharray':g===0?'':'2 4'}));
+  const t=el('text',{x:L-6,y:y(g)+3.5,'text-anchor':'end'});t.textContent=(g===0?'$0':'+$'+g);svg.appendChild(t);
+ });
+ // month ticks
+ const ticks=[[0,'Jun 11'],[Math.round(n*0.33),'Jun 19'],[Math.round(n*0.62),'Jun 25'],[n-1,'Jul 3']];
+ ticks.forEach(([i,lab])=>{const t=el('text',{x:x(i),y:H-8,'text-anchor':i===0?'start':(i===n-1?'end':'middle')});t.textContent=lab;svg.appendChild(t);});
+ let path='M'+x(0)+' '+y(0);
+ data.forEach((d,i)=>{path+=' L'+x(i)+' '+y(d.v);});
+ svg.appendChild(el('path',{d:path+` L${x(n-1)} ${y(0)} Z`,fill:css('--winDeep'),opacity:.10,stroke:'none'}));
+ svg.appendChild(el('path',{d:path,fill:'none',stroke:css('--winDeep'),'stroke-width':2,'stroke-linejoin':'round'}));
+ data.forEach((d,i)=>{ if(d.w) svg.appendChild(el('circle',{cx:x(i),cy:y(d.v),r:3.4,fill:css('--winDeep'),stroke:css('--bg'),'stroke-width':1.5})); });
+ const last=data[n-1];
+ svg.appendChild(el('circle',{cx:x(n-1),cy:y(last.v),r:4,fill:css('--winDeep'),stroke:css('--bg'),'stroke-width':1.5}));
+ const endT=el('text',{x:x(n-1)-6,y:y(last.v)-10,'text-anchor':'end','font-weight':'700'});
+ endT.textContent='+$'+last.v; endT.style.fill=css('--win'); endT.style.fontSize='13px'; svg.appendChild(endT);
+ // hover
+ const host=document.getElementById('curveHost'); host.appendChild(svg);
+ const tip=document.getElementById('curveTip');
+ const hot=el('rect',{x:L,y:T,width:W-L-R,height:H-T-B,fill:'transparent'});svg.appendChild(hot);
+ const vline=el('line',{y1:T,y2:H-B,stroke:css('--faint'),'stroke-width':1,'stroke-dasharray':'3 3',opacity:0});svg.appendChild(vline);
+ function show(ev){
+  const r=svg.getBoundingClientRect(), px=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;
+  const i=Math.max(0,Math.min(n-1,Math.round((px/r.width*W-L)/(W-L-R)*(n-1))));
+  const d=data[i];
+  vline.setAttribute('x1',x(i));vline.setAttribute('x2',x(i));vline.setAttribute('opacity',.6);
+  tip.style.display='block';
+  tip.innerHTML=`<b>${d.d}</b> · match ${d.m} ${d.w?'· <span style="color:var(--win)">WIN</span>':''}<br>bankroll: <b class="mono">${fmt$(d.v)}</b>`;
+  const fig=document.getElementById('curveFig').getBoundingClientRect();
+  let tx=(x(i)/W)*r.width+r.left-fig.left+10; if(tx>fig.width-180)tx-=170;
+  tip.style.left=tx+'px'; tip.style.top='18px';
+ }
+ hot.addEventListener('mousemove',show); hot.addEventListener('touchstart',show,{passive:true});
+ hot.addEventListener('mouseleave',()=>{tip.style.display='none';vline.setAttribute('opacity',0);});
+})();
+
+// matchday bars
+(function(){
+ const W=620,H=230,L=44,R=10,T=14,B=30;
+ const days=Object.keys(D.daynet), vals=days.map(k=>D.daynet[k]);
+ const ymax=Math.max(...vals,10)+15, ymin=Math.min(...vals,0)-15;
+ const y=v=>T+(H-T-B)*(1-(v-ymin)/(ymax-ymin));
+ const bw=(W-L-R)/days.length;
+ const svg=makeSVG(W,H);
+ [-50,0,50,100,150].filter(g=>g>=ymin&&g<=ymax).forEach(g=>{
+  svg.appendChild(el('line',{x1:L,x2:W-R,y1:y(g),y2:y(g),stroke:css('--line'),'stroke-width':g===0?1.4:1,'stroke-dasharray':g===0?'':'2 4'}));
+  const t=el('text',{x:L-6,y:y(g)+3.5,'text-anchor':'end'});t.textContent=(g>0?'+':'')+g;svg.appendChild(t);
+ });
+ const tip=document.getElementById('barTip');
+ days.forEach((k,i)=>{
+  const v=vals[i], up=v>=0;
+  const bx=L+i*bw+1.2, by=up?y(v):y(0), bh=Math.max(Math.abs(y(v)-y(0)),1.5);
+  const rect=el('rect',{x:bx,y:by,width:Math.max(bw-2.4,2),height:bh,rx:2,
+    fill:up?css('--winDeep'):css('--lossDeep'),opacity:v===0?.35:.92});
+  svg.appendChild(rect);
+  rect.addEventListener('mouseenter',ev=>{
+   tip.style.display='block';
+   tip.innerHTML=`<b>${k.slice(5)}</b><br>net: <b class="mono">${fmt$(v)}</b>`;
+   const fig=document.getElementById('barFig').getBoundingClientRect();
+   const rr=rect.getBoundingClientRect();
+   let tx=rr.left-fig.left+8; if(tx>fig.width-150)tx-=140;
+   tip.style.left=tx+'px'; tip.style.top='14px';
+  });
+  rect.addEventListener('mouseleave',()=>tip.style.display='none');
+ });
+ // sparse x labels
+ [0, 6, 12, 18, days.length-1].forEach(i=>{ if(i<days.length){
+  const t=el('text',{x:L+i*bw+bw/2,y:H-9,'text-anchor':'middle'});t.textContent=days[i].slice(5);svg.appendChild(t);}});
+ document.getElementById('barHost').appendChild(svg);
+})();
+</script>
