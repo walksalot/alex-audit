@@ -116,7 +116,7 @@ DraftKings lines for all 84 finished matches, and settled the bets by sportsbook
   <div class="eyebrow" style="margin-bottom:6px">Betting $10 on his exact-score pick, every match</div>
   <div class="big mono" id="heroNum"></div>
   <div class="sub">Profit on <span class="mono">$840</span> staked across 84 bets —
-    a <b class="mono" id="heroRoi"></b> return. The same picks at <span class="mono">$100</span> a game:
+    a <b class="mono" id="heroRoi"></b> return. The same picks at <span class="mono">$10,000</span> a game:
     <b class="mono pos" id="hero100"></b> profit.</div>
   <div class="chips" id="heroChips"></div>
 </div>
@@ -226,7 +226,7 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 // hero
 document.getElementById('heroNum').textContent = fmt$(D.scenarios.flat10_cs.profit);
 document.getElementById('heroRoi').textContent = '+' + D.scenarios.flat10_cs.roi + '%';
-document.getElementById('hero100').textContent = fmt$(D.scenarios.flat100_cs.profit);
+document.getElementById('hero100').textContent = fmt$(D.scenarios.flat10_cs.profit*1000);
 document.getElementById('heroChips').innerHTML =
   '<span class="chip"><b>16</b> winning slips</span>' +
   '<span class="chip">avg winner <b class="mono">7.1×</b></span>' +
@@ -236,10 +236,11 @@ document.getElementById('heroChips').innerHTML =
 
 // scenario table
 const S = D.scenarios;
+const flat10k = {staked: S.flat10_cs.staked*1000, profit: S.flat10_cs.profit*1000, roi: S.flat10_cs.roi};
 const rows = [
  ['Steady $10 · exact score', S.flat10_cs.staked, S.flat10_cs.profit, S.flat10_cs.roi+'%'],
  ['Steady $25 · exact score', S.flat25_cs.staked, S.flat25_cs.profit, S.flat25_cs.roi+'%'],
- ['High roller $100 · exact score', S.flat100_cs.staked, S.flat100_cs.profit, S.flat100_cs.roi+'%'],
+ ['Sicko mode $10,000 · exact score', flat10k.staked, flat10k.profit, flat10k.roi+'%'],
  ['Conviction: $10, $25 when boosted ⚡', S.conviction_10_25.staked, S.conviction_10_25.profit, S.conviction_10_25.roi+'%'],
  ['Everything: $10 × score + scorer + first team', S.flat10_full.staked, S.flat10_full.profit, S.flat10_full.roi+'%'],
  ['10% of bankroll, $100 start', 100, S.fraction_10pct_of_100.profit, '—'],
